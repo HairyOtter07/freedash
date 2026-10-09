@@ -13,6 +13,7 @@
       <component
         :is="WIDGET_MAP[widget.type].component"
         v-model="widget.options"
+        :schema="WIDGET_MAP[widget.type].options"
         :isConfigOpen="widgetSlotProps.isConfigOpen"
         :onConfigClose="widgetSlotProps.onConfigClose"
         :onDelete="() => deleteWidget(widget)"
@@ -69,11 +70,13 @@
           <component
             :is="WIDGET_MAP[addingWidget.type].component"
             v-model="addingWidget.options"
+            :schema="WIDGET_MAP[addingWidget.type].options"
           />
         </WidgetBase>
       </template>
       <ConfigSection
         :title="WIDGET_MAP[addingWidget.type].name"
+        :schema="WIDGET_MAP[addingWidget.type].options"
         v-model="addingWidget.options"
       />
       <div class="flex w-full items-center justify-center">
@@ -109,15 +112,8 @@ const WIDGET_MAP = {
   },
 };
 
-const DEFAULT_VALUES = {
-  Text: () => "",
-  Date: () => {
-    var now = new Date();
-    now.setMinutes(now.getMinutes() - now.getTimezoneOffset());
-    return now.toISOString().slice(0, 16);
-  },
-  Color: () => "#000000",
-};
+const STORAGE_KEY = "freedash";
+const STORAGE_VERSION = 1;
 
 const grid = ref(null);
 const shadow = ref(null);
@@ -150,16 +146,12 @@ const onWidgetSelectorSelect = (selected) => {
     id: widgets.value.length > 0 ? widgets.value.at(-1).id + 1 : 1,
     type: selected,
     theme: {},
-    options: WIDGET_MAP[selected].options,
+    options: resolveValues(WIDGET_MAP[selected].options),
     position: {
       width: WIDGET_MAP[selected].sizes[0][0],
       height: WIDGET_MAP[selected].sizes[0][1],
     },
   };
-  for (const option of Object.keys(WIDGET_MAP[selected].options)) {
-    addingWidget.value.options[option].value =
-      DEFAULT_VALUES[WIDGET_MAP[selected].options[option].type]();
-  }
   isNewWidgetSelected.value = true;
 };
 
@@ -391,11 +383,42 @@ const calcRowHeight = (event) => {
 
 const debouncedCalcHeight = debounce(calcRowHeight, 50);
 
-onMounted(() => {
-  if (!localStorage.getItem("widgets")) {
-    localStorage.setItem("widgets", "[]");
+const normalizeWidget = (widget) => ({
+  ...widget,
+  options: resolveValues(WIDGET_MAP[widget.type].options, widget.options),
+  theme: Object.fromEntries(
+    Object.entries(widget.theme ?? {}).filter(([key]) =>
+      WIDGET_THEME_KEYS.includes(key),
+    ),
+  ),
+});
+
+const loadWidgets = () => {
+  let data = JSON.parse(localStorage.getItem(STORAGE_KEY));
+
+  // migrate from the old format, which stored option schemas alongside values
+  if (!data) {
+    const legacy = JSON.parse(localStorage.getItem("widgets")) ?? [];
+    data = {
+      version: STORAGE_VERSION,
+      widgets: legacy.map((widget) => ({
+        ...widget,
+        options: unwrapLegacy(widget.options),
+        theme: unwrapLegacy(widget.theme),
+      })),
+    };
+    localStorage.setItem(STORAGE_KEY, JSON.stringify(data));
+    localStorage.removeItem("widgets");
   }
-  widgets.value = JSON.parse(localStorage.getItem("widgets"));
+
+  // widgets whose type no longer exists are dropped
+  return data.widgets
+    .filter((widget) => WIDGET_MAP[widget.type])
+    .map(normalizeWidget);
+};
+
+onMounted(() => {
+  widgets.value = loadWidgets();
 
   grid.value.style.gridTemplateColumns = `repeat(${NUM_COLS}, minmax(0, 1fr))`;
   grid.value.style.gap = `${GAP}px`;
@@ -418,7 +441,10 @@ onMounted(() => {
 
   watchEffect(() => {
     if (!process.client) return;
-    localStorage.setItem("widgets", JSON.stringify(widgets.value));
+    localStorage.setItem(
+      STORAGE_KEY,
+      JSON.stringify({ version: STORAGE_VERSION, widgets: widgets.value }),
+    );
   });
 });
 
@@ -426,48 +452,12 @@ onUnmounted(() => {
   window.removeEventListener("resize", debouncedCalcHeight);
 });
 
-const theme = useCookie("theme");
-
-theme.value ||= {
-  backgroundColor: {
-    name: "Background Color",
-    type: "Color",
-    value: "#18181b",
-  },
-  widgetBackgroundColor: {
-    name: "Widget Background Color",
-    type: "Color",
-    value: "#3f3f46",
-  },
-  textColor: {
-    name: "Text Color",
-    type: "Color",
-    value: "#ffffff",
-  },
-  borderColor: {
-    name: "Border Color",
-    type: "Color",
-    value: "#3f3f46",
-  },
-  cornerBackgroundColor: {
-    name: "Corner Button Background Color",
-    type: "Color",
-    value: "#ffffff",
-  },
-  cornerIconColor: {
-    name: "Corner Button Icon Color",
-    type: "Color",
-    value: "#000000",
-  },
-};
+const theme = useTheme();
 
 watchEffect(() => {
   if (!document) return;
-  for (const key of Object.keys(theme.value)) {
-    document.documentElement.style.setProperty(
-      `--${key}`,
-      theme.value[key].value,
-    );
+  for (const key of Object.keys(THEME_SCHEMA)) {
+    document.documentElement.style.setProperty(`--${key}`, theme.value[key]);
   }
 });
 </script>

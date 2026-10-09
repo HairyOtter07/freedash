@@ -75,21 +75,11 @@ const onDragEnd = (event) => {
   emit("dragEnd");
 };
 
-const themeOptions = [
-  "widgetBackgroundColor",
-  "textColor",
-  "borderColor",
-  "cornerBackgroundColor",
-  "cornerIconColor",
-];
 watchEffect(() => {
   if (!widget.value || !props.widgetTheme) return;
-  for (const option of themeOptions) {
+  for (const option of WIDGET_THEME_KEYS) {
     if (props.widgetTheme[option])
-      widget.value.style.setProperty(
-        `--${option}`,
-        props.widgetTheme[option].value,
-      );
+      widget.value.style.setProperty(`--${option}`, props.widgetTheme[option]);
     else widget.value.style.removeProperty(`--${option}`);
   }
 });

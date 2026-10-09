@@ -6,13 +6,14 @@
       @close="onConfigClose"
       @delete="onDelete"
     >
-      <ConfigSection title="Widget Type" v-model="options" />
+      <ConfigSection title="Widget Type" :schema="schema" v-model="options" />
       <slot />
     </ConfigDialog>
   </div>
 </template>
 <script setup>
 defineProps({
+  schema: Object,
   isConfigOpen: Boolean,
   onConfigClose: Function,
   onDelete: Function,

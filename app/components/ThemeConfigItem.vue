@@ -1,14 +1,14 @@
 <template>
   <div class="flex flex-row justify-between">
-    <p>{{ globalTheme[optionKey].name }}</p>
+    <p>{{ THEME_SCHEMA[optionKey].name }}</p>
     <ThemeColorInput
       v-if="isMatchTheme"
-      v-model:value="globalTheme[optionKey].value"
+      v-model:value="globalTheme[optionKey]"
       v-model:match="isMatchTheme"
     />
     <ThemeColorInput
       v-else
-      v-model:value="theme[optionKey].value"
+      v-model:value="theme[optionKey]"
       v-model:match="isMatchTheme"
     />
   </div>
@@ -18,7 +18,7 @@ const props = defineProps({
   optionKey: String,
 });
 
-const globalTheme = useCookie("theme");
+const globalTheme = useTheme();
 
 const theme = defineModel();
 const isMatchTheme = computed({
@@ -27,11 +27,7 @@ const isMatchTheme = computed({
   },
   set(newValue) {
     if (newValue) delete theme.value[props.optionKey];
-    else
-      theme.value[props.optionKey] = {
-        name: globalTheme.value[props.optionKey].name,
-        value: globalTheme.value[props.optionKey].value,
-      };
+    else theme.value[props.optionKey] = globalTheme.value[props.optionKey];
   },
 });
 </script>

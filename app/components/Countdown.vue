@@ -15,7 +15,7 @@
       @close="onConfigClose"
       @delete="onDelete"
     >
-      <ConfigSection title="Countdown" v-model="options" />
+      <ConfigSection title="Countdown" :schema="schema" v-model="options" />
       <slot />
     </ConfigDialog>
   </div>
@@ -23,6 +23,7 @@
 <script setup>
 import dayjs from "dayjs";
 defineProps({
+  schema: Object,
   isConfigOpen: Boolean,
   onConfigClose: Function,
   onDelete: Function,
@@ -30,8 +31,8 @@ defineProps({
 
 const options = defineModel();
 
-const targetDate = computed(() => options.value.targetDate.value);
-const event = computed(() => options.value.event.value);
+const targetDate = computed(() => options.value.targetDate);
+const event = computed(() => options.value.event);
 
 const num = ref(0);
 const unit = ref("");
@@ -77,7 +78,6 @@ onUnmounted(() => {
 watch(
   options,
   () => {
-    console.log(options.value.targetDate.value);
     isComplete.value = false;
     clearInterval(updateInterval);
     updateDiff();

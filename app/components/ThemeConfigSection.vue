@@ -4,16 +4,16 @@
     <hr class="border-t-2 border-(--borderColor)" />
     <ThemeConfigItem
       v-if="props.isWidget"
-      v-for="option in themeOptions"
+      v-for="option in WIDGET_THEME_KEYS"
       :option-key="option"
       v-model="theme"
     />
     <ConfigItem
       v-else
-      v-for="option in Object.keys(globalTheme)"
-      :name="globalTheme[option].name"
-      :type="globalTheme[option].type"
-      v-model="globalTheme[option].value"
+      v-for="(item, option) in THEME_SCHEMA"
+      :name="item.name"
+      :type="item.type"
+      v-model="globalTheme[option]"
     />
   </div>
 </template>
@@ -23,14 +23,7 @@ const props = defineProps({
   isWidget: Boolean,
 });
 
-const globalTheme = useCookie("theme");
+const globalTheme = useTheme();
 
 const theme = defineModel();
-const themeOptions = [
-  "widgetBackgroundColor",
-  "textColor",
-  "borderColor",
-  "cornerBackgroundColor",
-  "cornerIconColor",
-];
 </script>
