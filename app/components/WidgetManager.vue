@@ -179,6 +179,7 @@ const onNewWidgetDragStart = () => {
   addingWidget.value.position.x = coords.x;
   addingWidget.value.position.y = coords.y;
   draggingWidget.value = JSON.parse(JSON.stringify(addingWidget.value));
+  draggingCoords.value = null;
   shadow.value.$el.style.gridColumn = `${draggingWidget.value.position.x} / span ${draggingWidget.value.position.width}`;
   shadow.value.$el.style.gridRow = `${draggingWidget.value.position.y} / span ${draggingWidget.value.position.height}`;
 
@@ -190,6 +191,13 @@ const onNewWidgetDragEnd = () => {
   document.removeEventListener("mousemove", onDragMove);
   clearInterval(scrollInterval);
   isDragging.value = false;
+
+  if (!draggingCoords.value) {
+    newWidget.value.$el.style.position = "";
+    newWidget.value.$el.style.top = "";
+    newWidget.value.$el.style.left = "";
+    return;
+  }
 
   let isOccupied = false;
 
@@ -294,6 +302,10 @@ const setMapCell = (map, x, y, value) => {
 
 const onDragStart = (id) => {
   draggingWidget.value = widgets.value.find((el) => el.id == id);
+  draggingCoords.value = {
+    x: draggingWidget.value.position.x,
+    y: draggingWidget.value.position.y,
+  };
   shadow.value.$el.style.gridColumn = `${draggingWidget.value.position.x} / span ${draggingWidget.value.position.width}`;
   shadow.value.$el.style.gridRow = `${draggingWidget.value.position.y} / span ${draggingWidget.value.position.height}`;
 
