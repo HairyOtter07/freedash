@@ -6,7 +6,13 @@ export const DEFAULT_VALUES = {
     return now.toISOString().slice(0, 16);
   },
   Color: () => "#000000",
+  Checkbox: () => false,
+  List: () => [],
+  Group: (option) => resolveValues(option.fields),
 };
+
+export const defaultValue = (option) =>
+  option.default ?? DEFAULT_VALUES[option.type](option);
 
 // `widget: true` marks keys that individual widgets can override
 export const THEME_SCHEMA = {
@@ -57,8 +63,7 @@ export const resolveValues = (schema, saved = {}) => {
   const values = {};
   for (const [key, option] of Object.entries(schema)) {
     if (saved && key in saved) values[key] = saved[key];
-    else if (option.default !== undefined) values[key] = option.default;
-    else values[key] = DEFAULT_VALUES[option.type]();
+    else values[key] = defaultValue(option);
   }
   return values;
 };
