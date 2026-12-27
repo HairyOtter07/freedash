@@ -7,7 +7,7 @@ export const DEFAULT_VALUES = {
   },
   Color: () => "#000000",
   Checkbox: () => false,
-  List: () => [],
+  List: () => [], // contains elements of shape { id, value }
   Group: (option) => resolveValues(option.fields),
 };
 
