@@ -99,16 +99,30 @@ const WIDGET_MAP = {
     description: "Displays a countdown to an event.",
     component: resolveComponent("Countdown"),
     options: {
-      targetDate: {
-        name: "Target Date",
-        type: "Date",
-      },
-      event: {
-        name: "Event",
-        type: "Text",
-      },
+      targetDate: { name: "Target Date", type: "Date" },
+      event: { name: "Event", type: "Text" },
     },
     sizes: [[2, 2]],
+  },
+  TaskList: {
+    name: "Task List",
+    description: "Displays an editable list of tasks.",
+    component: resolveComponent("TaskList"),
+    options: {
+      tasks: {
+        name: "Tasks",
+        type: "List",
+        hidden: true,
+        item: {
+          type: "Group",
+          fields: {
+            title: { name: "Task", type: "Text" },
+            done: { name: "Done", type: "Checkbox" },
+          },
+        },
+      },
+    },
+    sizes: [[3, 3]],
   },
 };
 
