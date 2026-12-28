@@ -1,5 +1,5 @@
 <template>
-  <input type="color" v-model="value" />
+  <ColorPicker v-model="value" />
 </template>
 <script setup>
 const value = defineModel();
