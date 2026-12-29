@@ -3,12 +3,12 @@
     <PopoverTrigger class="hover:cursor-pointer">
       <ColorSwatch
         :color="value"
-        class="h-8 w-12 rounded-sm border border-white/30"
+        class="h-8 w-12 rounded-sm border border-current/30"
         :style="{ backgroundColor: 'var(--reka-color-swatch-color)' }"
       />
     </PopoverTrigger>
     <PopoverContent
-      class="z-50 w-72 rounded-lg border border-white/30 bg-(--backgroundColor) p-4"
+      class="z-50 w-72 rounded-lg border border-current/30 bg-(--widgetBackgroundColor) p-4"
       :side-offset="8"
     >
       <div class="flex flex-col gap-4">
@@ -49,7 +49,7 @@
             @update:model-value="onValueUpdate"
           >
             <ColorFieldInput
-              class="w-full rounded-md border border-white/30 px-2 py-1.5 text-sm"
+              class="w-full rounded-md border border-current/30 px-2 py-1.5 text-sm"
               placeholder="#000000"
             />
           </ColorFieldRoot>
@@ -61,7 +61,7 @@
             @update:model-value="onValueUpdate"
           >
             <ColorFieldInput
-              class="w-full rounded-md border border-white/30 px-2 py-1.5 text-sm"
+              class="w-full rounded-md border border-current/30 px-2 py-1.5 text-sm"
               placeholder="R"
             />
           </ColorFieldRoot>
@@ -73,7 +73,7 @@
             @update:model-value="onValueUpdate"
           >
             <ColorFieldInput
-              class="w-full rounded-md border border-white/30 px-2 py-1.5 text-sm"
+              class="w-full rounded-md border border-current/30 px-2 py-1.5 text-sm"
               placeholder="G"
             />
           </ColorFieldRoot>
@@ -85,11 +85,12 @@
             @update:model-value="onValueUpdate"
           >
             <ColorFieldInput
-              class="w-full rounded-md border border-white/30 px-2 py-1.5 text-sm"
+              class="w-full rounded-md border border-current/30 px-2 py-1.5 text-sm"
               placeholder="B"
             />
           </ColorFieldRoot>
         </div>
+        <slot />
       </div>
     </PopoverContent>
   </PopoverRoot>
