@@ -7,7 +7,7 @@
       <div
         v-for="item in options.tasks"
         :key="item.id"
-        class="flex w-full flex-row items-center justify-between gap-2 p-4 not-last:border-b hover:bg-[color-mix(in_srgb,var(--widgetBackgroundColor),contrast-color(var(--widgetBackgroundColor))_15%)]"
+        class="flex w-full flex-row items-center justify-between gap-2 p-4 not-last:border-b hover:bg-highlight-(--widgetBackgroundColor)"
       >
         <TextInput
           v-model="item.value.title"
@@ -30,7 +30,7 @@
         </div>
       </div>
       <button
-        class="my-3 flex flex-row items-center gap-0 rounded-full bg-(--cornerBackgroundColor) px-2 py-0.5 text-(--cornerIconColor) hover:cursor-pointer"
+        class="my-3 flex flex-row items-center gap-0 rounded-full bg-(--cornerBackgroundColor) px-2 py-0.5 text-(--cornerIconColor) hover:cursor-pointer hover:bg-highlight-(--cornerBackgroundColor)"
         @click="onAddTask"
       >
         <Icon

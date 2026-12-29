@@ -17,7 +17,7 @@
       <div v-if="value.selected" class="flex flex-row justify-between">
         <p>{{ widgetMap[value.selected].description }}</p>
         <button
-          class="rounded-lg border border-(--borderColor) px-2 py-1 hover:cursor-pointer hover:bg-black/10"
+          class="rounded-lg border border-(--borderColor) px-2 py-1 hover:cursor-pointer hover:bg-highlight-(--widgetBackgroundColor)"
           @click="onConfirmClick"
         >
           Confirm
