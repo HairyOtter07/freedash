@@ -12,7 +12,7 @@
       />
       <div class="flex flex-row justify-between">
         <p>Widget Type</p>
-        <DropdownInput v-model="value" />
+        <InputDropdown v-model="value" />
       </div>
       <div v-if="value.selected" class="flex flex-row justify-between">
         <p>{{ widgetMap[value.selected].description }}</p>

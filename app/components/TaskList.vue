@@ -9,7 +9,7 @@
         :key="item.id"
         class="flex w-full flex-row items-center justify-between gap-2 p-4 not-last:border-b hover:bg-highlight-(--widgetBackgroundColor)"
       >
-        <TextInput
+        <InputText
           v-model="item.value.title"
           placeholder="New task"
           class="min-w-0 flex-1"
