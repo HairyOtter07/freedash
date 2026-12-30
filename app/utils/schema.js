@@ -9,6 +9,7 @@ export const DEFAULT_VALUES = {
   Checkbox: () => false,
   List: () => [], // contains elements of shape { id, value }
   Group: (option) => resolveValues(option.fields),
+  Dropdown: () => "",
 };
 
 export const defaultValue = (option) =>

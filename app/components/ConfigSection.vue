@@ -7,6 +7,7 @@
       :key="key"
       :name="item.name"
       :type="item.type"
+      :inputProps="item.inputProps"
       v-model="values[key]"
     />
     <p v-if="Object.keys(configSchema).length === 0">No options.</p>

@@ -12,10 +12,10 @@
       />
       <div class="flex flex-row justify-between">
         <p>Widget Type</p>
-        <InputDropdown v-model="value" />
+        <InputDropdown v-model="value" :options="options" />
       </div>
-      <div v-if="value.selected" class="flex flex-row justify-between">
-        <p>{{ widgetMap[value.selected].description }}</p>
+      <div v-if="value" class="flex flex-row justify-between">
+        <p>{{ widgetMap[value].description }}</p>
         <button
           class="rounded-lg border border-(--borderColor) px-2 py-1 hover:cursor-pointer hover:bg-highlight-(--widgetBackgroundColor)"
           @click="onConfirmClick"
@@ -41,16 +41,15 @@ const onCloseClick = (event) => {
 
 const onConfirmClick = (event) => {
   emit("close");
-  emit("select", value.value.selected);
+  emit("select", value.value);
 };
 
-const value = ref({ selected: "", options: [] });
-watchEffect(() => {
-  if (!props.widgetMap) return;
-  const options = [];
+const value = ref("");
+const options = computed(() => {
+  const data = [];
   for (const key of Object.keys(props.widgetMap)) {
-    options.push({ key: key, name: props.widgetMap[key].name });
+    data.push({ key: key, name: props.widgetMap[key].name });
   }
-  value.value.options = options;
+  return data;
 });
 </script>
