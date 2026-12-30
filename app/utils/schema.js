@@ -68,14 +68,3 @@ export const resolveValues = (schema, saved = {}) => {
   }
   return values;
 };
-
-// Converts the old `{ name, type, value }` storage format to plain values.
-export const unwrapLegacy = (saved) => {
-  if (!saved || typeof saved !== "object") return {};
-  const values = {};
-  for (const [key, item] of Object.entries(saved)) {
-    values[key] =
-      item && typeof item === "object" && "value" in item ? item.value : item;
-  }
-  return values;
-};

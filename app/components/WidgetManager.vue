@@ -420,25 +420,10 @@ const normalizeWidget = (widget) => ({
 });
 
 const loadWidgets = () => {
-  let data = JSON.parse(localStorage.getItem(STORAGE_KEY));
-
-  // migrate from the old format, which stored option schemas alongside values
-  if (!data) {
-    const legacy = JSON.parse(localStorage.getItem("widgets")) ?? [];
-    data = {
-      version: STORAGE_VERSION,
-      widgets: legacy.map((widget) => ({
-        ...widget,
-        options: unwrapLegacy(widget.options),
-        theme: unwrapLegacy(widget.theme),
-      })),
-    };
-    localStorage.setItem(STORAGE_KEY, JSON.stringify(data));
-    localStorage.removeItem("widgets");
-  }
+  const data = JSON.parse(localStorage.getItem(STORAGE_KEY));
 
   // widgets whose type no longer exists are dropped
-  return data.widgets
+  return (data?.widgets ?? [])
     .filter((widget) => WIDGET_MAP[widget.type])
     .map(normalizeWidget);
 };
