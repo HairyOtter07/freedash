@@ -65,6 +65,7 @@
 </template>
 <script setup>
 import { Icon } from "@iconify/vue";
+import dayjs from "dayjs";
 
 const NUM_COLS = 8;
 const GAP = 32;
@@ -76,7 +77,11 @@ const WIDGET_MAP = {
     description: "Displays a countdown to an event.",
     component: resolveComponent("WidgetCountdown"),
     options: {
-      targetDate: { name: "Target Date", type: "Date" },
+      targetDate: {
+        name: "Target Date",
+        type: "Date",
+        default: () => dayjs().add(1, "day").format("YYYY-MM-DDTHH:mm"),
+      },
       event: { name: "Event", type: "Text" },
     },
     sizes: [[2, 2]],

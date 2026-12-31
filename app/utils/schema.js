@@ -12,8 +12,10 @@ export const DEFAULT_VALUES = {
   Dropdown: () => "",
 };
 
-export const defaultValue = (option) =>
-  option.default ?? DEFAULT_VALUES[option.type](option);
+export const defaultValue = (option) => {
+  if (typeof option.default === "function") return option.default();
+  return option.default ?? DEFAULT_VALUES[option.type](option);
+};
 
 // `widget: true` marks keys that individual widgets can override
 export const THEME_SCHEMA = {
