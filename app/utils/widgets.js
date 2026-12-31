@@ -2,6 +2,7 @@ import dayjs from "dayjs";
 import WidgetCountdown from "~/components/widget/Countdown.vue";
 import WidgetTaskList from "~/components/widget/TaskList.vue";
 
+// The keys are saved as each widget's type, so don't rename them
 export const WIDGET_MAP = {
   Countdown: {
     name: "Countdown",
