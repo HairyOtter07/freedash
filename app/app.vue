@@ -3,3 +3,6 @@
     <DashboardGrid />
   </div>
 </template>
+<script setup>
+useThemeSync();
+</script>

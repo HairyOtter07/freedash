@@ -6,6 +6,7 @@ export default defineNuxtConfig({
   devtools: { enabled: true },
   css: ["~/assets/css/main.css"],
   modules: ["reka-ui/nuxt"],
+  ssr: false,
   vite: {
     plugins: [tailwindcss()],
   },

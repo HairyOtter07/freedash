@@ -240,11 +240,4 @@ onUnmounted(() => {
 });
 
 const theme = useTheme();
-
-watchEffect(() => {
-  if (!document) return;
-  for (const key of Object.keys(THEME_SCHEMA)) {
-    document.documentElement.style.setProperty(`--${key}`, theme.value[key]);
-  }
-});
 </script>
