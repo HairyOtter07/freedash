@@ -15,42 +15,31 @@
       @mousedown="onDragStart"
     />
     <Icon
-      v-if="!isNewWidget"
       icon="material-symbols:settings-rounded"
       class="absolute top-0 right-0 z-10 hidden h-5 w-5 translate-x-1/2 -translate-y-1/2 rounded-full bg-(--cornerBackgroundColor) p-px text-(--cornerIconColor) group-hover:block hover:cursor-pointer"
-      @click="onConfigClick"
+      @click="emit('configure')"
     />
-    <slot :isConfigOpen="isConfigOpen" :onConfigClose="onConfigClose" />
+    <slot />
   </div>
 </template>
 <script setup>
 import { Icon } from "@iconify/vue";
-const emit = defineEmits(["dragStart", "dragEnd"]);
+const emit = defineEmits(["dragStart", "dragEnd", "configure"]);
 const props = defineProps({
   widgetId: Number,
   widgetTheme: Object,
-  isNewWidget: Boolean,
 });
 
 const widget = ref(null);
 const isDragging = ref(false);
 const dragStartX = ref(0);
 const dragStartY = ref(0);
-const isConfigOpen = ref(false);
-
-const onConfigClick = (event) => {
-  isConfigOpen.value = true;
-};
-
-const onConfigClose = () => {
-  isConfigOpen.value = false;
-};
 
 const onDragStart = (event) => {
   event.preventDefault();
 
-  dragStartX.value = props.isNewWidget ? event.clientX : event.pageX;
-  dragStartY.value = props.isNewWidget ? event.clientY : event.pageY;
+  dragStartX.value = event.pageX;
+  dragStartY.value = event.pageY;
   isDragging.value = true;
 
   document.addEventListener("mousemove", onDragMove);
@@ -59,10 +48,8 @@ const onDragStart = (event) => {
 };
 
 const onDragMove = (event) => {
-  const offsetX =
-    (props.isNewWidget ? event.clientX : event.pageX) - dragStartX.value;
-  const offsetY =
-    (props.isNewWidget ? event.clientY : event.pageY) - dragStartY.value;
+  const offsetX = event.pageX - dragStartX.value;
+  const offsetY = event.pageY - dragStartY.value;
   widget.value.style.transform = `translate(${offsetX}px, ${offsetY}px)`;
 };
 

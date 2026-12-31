@@ -2,8 +2,10 @@
   <div ref="grid" class="grid h-full w-full">
     <WidgetBase
       v-for="widget in widgets"
-      v-slot="{ isConfigOpen, onConfigClose }"
+      :id="`widget-${widget.id}`"
       :key="widget.id"
+      class="scroll-m-8"
+      @configure="configWidgetId = widget.id"
       :style="`grid-column: ${widget.position.x} / span ${widget.position.width}; grid-row: ${widget.position.y} / span ${widget.position.height};`"
       :widget-id="widget.id"
       :widget-theme="widget.theme"
@@ -16,9 +18,9 @@
         :schema="WIDGET_MAP[widget.type].options"
       />
       <ConfigDialog
-        v-if="isConfigOpen"
+        v-if="configWidgetId === widget.id"
         is-widget
-        @close="onConfigClose"
+        @close="configWidgetId = null"
         @delete="deleteWidget(widget)"
       >
         <ConfigSection
@@ -59,39 +61,6 @@
       @select="onWidgetSelectorSelect"
       @close="onWidgetSelectorClose"
     />
-    <ConfigDialog
-      v-if="isNewWidgetSelected"
-      :is-placing-widget="isDragging"
-      is-new
-      @close="onNewWidgetConfigClose"
-    >
-      <template #new>
-        <WidgetBase
-          ref="newWidget"
-          :widget-id="addingWidget.id"
-          :widget-theme="addingWidget.theme"
-          is-new-widget
-          :style="`width: ${addingWidget.position.width * cellSize + (addingWidget.position.width - 1) * GAP}px; height: ${addingWidget.position.height * cellSize + (addingWidget.position.height - 1) * GAP}px`"
-          @drag-start="onNewWidgetDragStart"
-          @drag-end="onNewWidgetDragEnd"
-        >
-          <component
-            :is="WIDGET_MAP[addingWidget.type].component"
-            v-model="addingWidget.options"
-            :schema="WIDGET_MAP[addingWidget.type].options"
-          />
-        </WidgetBase>
-      </template>
-      <ConfigSection
-        :title="WIDGET_MAP[addingWidget.type].name"
-        :schema="WIDGET_MAP[addingWidget.type].options"
-        v-model="addingWidget.options"
-      />
-      <div class="flex w-full items-center justify-center">
-        When you're ready, drag the widget onto the dashboard or click the X to
-        cancel.
-      </div>
-    </ConfigDialog>
   </div>
 </template>
 <script setup>
@@ -139,7 +108,7 @@ const STORAGE_VERSION = 1;
 
 const grid = ref(null);
 const shadow = ref(null);
-const newWidget = ref(null);
+const configWidgetId = ref(null);
 
 const widgets = ref([]);
 const cellSize = ref(0);
@@ -148,8 +117,6 @@ const draggingWidget = ref({});
 const draggingCoords = ref({});
 const isThemeConfigOpen = ref(false);
 const isWidgetSelectorOpen = ref(false);
-const isNewWidgetSelected = ref(false);
-const addingWidget = ref({});
 
 const onThemeConfigClick = () => {
   isThemeConfigOpen.value = true;
@@ -162,70 +129,27 @@ const onAddClick = () => {
   isWidgetSelectorOpen.value = true;
 };
 
-const onWidgetSelectorSelect = (selected) => {
-  addingWidget.value = {
-    id: widgets.value.length > 0 ? widgets.value.at(-1).id + 1 : 1,
-    type: selected,
+const onWidgetSelectorSelect = async (type) => {
+  const { options, sizes } = WIDGET_MAP[type];
+  const id = widgets.value.length > 0 ? widgets.value.at(-1).id + 1 : 1;
+
+  widgets.value.push({
+    id,
+    type,
     theme: {},
-    options: resolveValues(WIDGET_MAP[selected].options),
-    position: {
-      width: WIDGET_MAP[selected].sizes[0][0],
-      height: WIDGET_MAP[selected].sizes[0][1],
-    },
-  };
-  isNewWidgetSelected.value = true;
+    options: resolveValues(options),
+    position: findFreeSpot(...sizes[0]),
+  });
+  configWidgetId.value = id;
+
+  await nextTick();
+  document
+    .getElementById(`widget-${id}`)
+    .scrollIntoView({ behavior: "smooth", block: "nearest" });
 };
 
 const onWidgetSelectorClose = () => {
   isWidgetSelectorOpen.value = false;
-};
-
-const onNewWidgetConfigClose = () => {
-  isNewWidgetSelected.value = false;
-};
-
-const onNewWidgetDragStart = () => {
-  const rect = newWidget.value.$el.getBoundingClientRect();
-  newWidget.value.$el.style.position = "absolute";
-  newWidget.value.$el.style.top = `${rect.top}px`;
-  newWidget.value.$el.style.left = `${rect.left}px`;
-
-  const coords = calcGridCoords(
-    rect.x,
-    rect.y,
-    addingWidget.value.position.width,
-    addingWidget.value.position.height,
-    window.innerWidth,
-  );
-  addingWidget.value.position.x = coords.x;
-  addingWidget.value.position.y = coords.y;
-  draggingWidget.value = JSON.parse(JSON.stringify(addingWidget.value));
-  draggingCoords.value = null;
-  shadow.value.$el.style.gridColumn = `${draggingWidget.value.position.x} / span ${draggingWidget.value.position.width}`;
-  shadow.value.$el.style.gridRow = `${draggingWidget.value.position.y} / span ${draggingWidget.value.position.height}`;
-
-  isDragging.value = true;
-  document.addEventListener("mousemove", onDragMove);
-};
-
-const onNewWidgetDragEnd = () => {
-  document.removeEventListener("mousemove", onDragMove);
-  clearInterval(scrollInterval);
-  isDragging.value = false;
-
-  if (!draggingCoords.value) {
-    newWidget.value.$el.style.position = "";
-    newWidget.value.$el.style.top = "";
-    newWidget.value.$el.style.left = "";
-    return;
-  }
-
-  const target = { ...draggingWidget.value.position, ...draggingCoords.value };
-  if (isAreaFree(target)) {
-    widgets.value.push({ ...draggingWidget.value, position: target });
-  }
-
-  onNewWidgetConfigClose();
 };
 
 const deleteWidget = (widget) => {
@@ -283,6 +207,16 @@ const isAreaFree = (area, ignoreId) =>
   !widgets.value.some(
     (widget) => widget.id !== ignoreId && overlaps(widget.position, area),
   );
+
+// first free spot, searching left to right, then down
+const findFreeSpot = (width, height) => {
+  for (let y = 1; ; y++) {
+    for (let x = 1; x <= NUM_COLS + 1 - width; x++) {
+      const area = { x, y, width, height };
+      if (isAreaFree(area)) return area;
+    }
+  }
+};
 
 const onDragStart = (id) => {
   draggingWidget.value = widgets.value.find((el) => el.id == id);
