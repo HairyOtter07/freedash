@@ -60,7 +60,6 @@
     </ConfigDialog>
     <DashboardAddWidgetDialog
       v-if="isAddDialogOpen"
-      :widget-map="WIDGET_MAP"
       @select="onAddDialogSelect"
       @close="onAddDialogClose"
     />
@@ -68,48 +67,10 @@
 </template>
 <script setup>
 import { Icon } from "@iconify/vue";
-import dayjs from "dayjs";
 
 const NUM_COLS = 8;
 const GAP = 32;
 const PADDING = 32;
-
-const WIDGET_MAP = {
-  Countdown: {
-    name: "Countdown",
-    description: "Displays a countdown to an event.",
-    component: resolveComponent("WidgetCountdown"),
-    options: {
-      targetDate: {
-        name: "Target Date",
-        type: "Date",
-        default: () => dayjs().add(1, "day").format("YYYY-MM-DDTHH:mm"),
-      },
-      event: { name: "Event", type: "Text" },
-    },
-    sizes: [[2, 2]],
-  },
-  TaskList: {
-    name: "Task List",
-    description: "Displays an editable list of tasks.",
-    component: resolveComponent("WidgetTaskList"),
-    options: {
-      tasks: {
-        name: "Tasks",
-        type: "List",
-        hidden: true,
-        item: {
-          type: "Group",
-          fields: {
-            title: { name: "Task", type: "Text" },
-            done: { name: "Done", type: "Checkbox" },
-          },
-        },
-      },
-    },
-    sizes: [[3, 3]],
-  },
-};
 
 const STORAGE_KEY = "freedash";
 const STORAGE_VERSION = 1;

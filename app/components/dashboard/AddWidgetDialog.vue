@@ -15,7 +15,7 @@
         <InputDropdown v-model="value" :options="options" />
       </div>
       <div v-if="value" class="flex flex-row justify-between">
-        <p>{{ widgetMap[value].description }}</p>
+        <p>{{ WIDGET_MAP[value].description }}</p>
         <button
           class="rounded-lg border border-(--borderColor) px-2 py-1 hover:cursor-pointer hover:bg-highlight-(--widgetBackgroundColor)"
           @click="onConfirmClick"
@@ -29,10 +29,6 @@
 <script setup>
 import { Icon } from "@iconify/vue";
 
-const props = defineProps({
-  widgetMap: Object,
-});
-
 const emit = defineEmits(["close", "select"]);
 
 const onCloseClick = (event) => {
@@ -45,11 +41,8 @@ const onConfirmClick = (event) => {
 };
 
 const value = ref("");
-const options = computed(() => {
-  const data = [];
-  for (const key of Object.keys(props.widgetMap)) {
-    data.push({ key: key, name: props.widgetMap[key].name });
-  }
-  return data;
-});
+const options = Object.entries(WIDGET_MAP).map(([key, { name }]) => ({
+  key,
+  name,
+}));
 </script>
