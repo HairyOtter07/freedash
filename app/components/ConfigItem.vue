@@ -22,5 +22,6 @@ const INPUT_COMPONENT_MAP = {
   Date: resolveComponent("InputDate"),
   Color: resolveComponent("InputColor"),
   Dropdown: resolveComponent("InputDropdown"),
+  ThemeColor: resolveComponent("InputThemeColor"),
 };
 </script>

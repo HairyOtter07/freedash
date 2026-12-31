@@ -26,9 +26,9 @@
           :schema="WIDGET_MAP[widget.type].options"
           v-model="widget.options"
         />
-        <ThemeConfigSection
+        <ConfigSection
           title="Widget Appearance"
-          is-widget
+          :schema="WIDGET_THEME_SCHEMA"
           v-model="widget.theme"
         />
       </ConfigDialog>
@@ -51,7 +51,7 @@
       />
     </div>
     <ConfigDialog v-if="isThemeConfigOpen" @close="onThemeConfigClose">
-      <ThemeConfigSection title="Theme" v-model="theme" />
+      <ConfigSection title="Theme" :schema="THEME_SCHEMA" v-model="theme" />
     </ConfigDialog>
     <WidgetSelector
       v-if="isWidgetSelectorOpen"

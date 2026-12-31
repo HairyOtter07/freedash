@@ -54,9 +54,17 @@ export const THEME_SCHEMA = {
   },
 };
 
-export const WIDGET_THEME_KEYS = Object.keys(THEME_SCHEMA).filter(
-  (key) => THEME_SCHEMA[key].widget,
+// Note that an unset color falls back to the global theme
+export const WIDGET_THEME_SCHEMA = Object.fromEntries(
+  Object.entries(THEME_SCHEMA)
+    .filter(([, option]) => option.widget)
+    .map(([key, { name }]) => [
+      key,
+      { name, type: "ThemeColor", inputProps: { themeKey: key } },
+    ]),
 );
+
+export const WIDGET_THEME_KEYS = Object.keys(WIDGET_THEME_SCHEMA);
 
 // Builds a complete values object from a schema: saved values are kept,
 // missing keys get their default, and keys no longer in the schema are dropped.
