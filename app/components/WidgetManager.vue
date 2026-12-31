@@ -6,11 +6,11 @@
       :key="widget.id"
       class="scroll-m-8"
       @configure="configWidgetId = widget.id"
-      :style="`grid-column: ${widget.position.x} / span ${widget.position.width}; grid-row: ${widget.position.y} / span ${widget.position.height};`"
-      :widget-id="widget.id"
       :widget-theme="widget.theme"
-      @drag-start="onDragStart"
-      @drag-end="onDragEnd"
+      :style="gridArea(widget.position)"
+      @drag-start="dropArea = widget.position"
+      @drag-move="(event) => onDragMove(widget, event)"
+      @drag-end="onDragEnd(widget)"
     >
       <component
         :is="WIDGET_MAP[widget.type].component"
@@ -35,11 +35,7 @@
         />
       </ConfigDialog>
     </WidgetBase>
-    <WidgetShadow
-      ref="shadow"
-      class="z-40"
-      :class="isDragging ? `` : `hidden`"
-    />
+    <WidgetShadow v-if="dropArea" class="z-40" :style="gridArea(dropArea)" />
     <div class="fixed right-3 bottom-3 z-40 flex flex-row gap-3">
       <Icon
         icon="material-symbols:settings-rounded"
@@ -107,16 +103,13 @@ const STORAGE_KEY = "freedash";
 const STORAGE_VERSION = 1;
 
 const grid = ref(null);
-const shadow = ref(null);
 const configWidgetId = ref(null);
 
 const widgets = ref([]);
 const cellSize = ref(0);
-const isDragging = ref(false);
-const draggingWidget = ref({});
-const draggingCoords = ref({});
 const isThemeConfigOpen = ref(false);
 const isWidgetSelectorOpen = ref(false);
+const dropArea = ref(null); // where the dragged widget would land
 
 const onThemeConfigClick = () => {
   isThemeConfigOpen.value = true;
@@ -218,42 +211,31 @@ const findFreeSpot = (width, height) => {
   }
 };
 
-const onDragStart = (id) => {
-  draggingWidget.value = widgets.value.find((el) => el.id == id);
-  draggingCoords.value = {
-    x: draggingWidget.value.position.x,
-    y: draggingWidget.value.position.y,
-  };
-  shadow.value.$el.style.gridColumn = `${draggingWidget.value.position.x} / span ${draggingWidget.value.position.width}`;
-  shadow.value.$el.style.gridRow = `${draggingWidget.value.position.y} / span ${draggingWidget.value.position.height}`;
+const gridArea = ({ x, y, width, height }) => ({
+  gridColumn: `${x} / span ${width}`,
+  gridRow: `${y} / span ${height}`,
+});
 
-  isDragging.value = true;
-  document.addEventListener("mousemove", onDragMove);
-};
-
-const onDragMove = (event) => {
-  draggingCoords.value = calcGridCoords(
+const onDragMove = (widget, event) => {
+  const { width, height } = widget.position;
+  const coords = calcGridCoords(
     event.pageX,
     event.pageY,
-    draggingWidget.value.position.width,
-    draggingWidget.value.position.height,
+    width,
+    height,
     window.innerWidth,
   );
+  dropArea.value = { ...coords, width, height };
 
   checkEdgeScroll(event);
-
-  shadow.value.$el.style.gridColumn = `${draggingCoords.value.x} / span ${draggingWidget.value.position.width}`;
-  shadow.value.$el.style.gridRow = `${draggingCoords.value.y} / span ${draggingWidget.value.position.height}`;
 };
 
-const onDragEnd = () => {
-  document.removeEventListener("mousemove", onDragMove);
+const onDragEnd = (widget) => {
   clearInterval(scrollInterval);
-  isDragging.value = false;
+  scrollInterval = null;
 
-  const { id, position } = draggingWidget.value;
-  const target = { ...position, ...draggingCoords.value };
-  if (isAreaFree(target, id)) draggingWidget.value.position = target;
+  if (isAreaFree(dropArea.value, widget.id)) widget.position = dropArea.value;
+  dropArea.value = null;
 };
 
 const debounce = (func, delay) => {

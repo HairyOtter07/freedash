@@ -24,9 +24,8 @@
 </template>
 <script setup>
 import { Icon } from "@iconify/vue";
-const emit = defineEmits(["dragStart", "dragEnd", "configure"]);
+const emit = defineEmits(["dragStart", "dragMove", "dragEnd", "configure"]);
 const props = defineProps({
-  widgetId: Number,
   widgetTheme: Object,
 });
 
@@ -44,13 +43,15 @@ const onDragStart = (event) => {
 
   document.addEventListener("mousemove", onDragMove);
   document.addEventListener("mouseup", onDragEnd);
-  emit("dragStart", props.widgetId);
+  emit("dragStart");
 };
 
 const onDragMove = (event) => {
   const offsetX = event.pageX - dragStartX.value;
   const offsetY = event.pageY - dragStartY.value;
   widget.value.style.transform = `translate(${offsetX}px, ${offsetY}px)`;
+
+  emit("dragMove", event);
 };
 
 const onDragEnd = (event) => {
