@@ -9,24 +9,12 @@
     <p class="absolute inset-x-4 bottom-2 text-center text-lg">
       {{ isComplete ? "" : "until " }}<span class="font-bold">{{ event }}</span>
     </p>
-    <ConfigDialog
-      is-widget
-      v-if="isConfigOpen"
-      @close="onConfigClose"
-      @delete="onDelete"
-    >
-      <ConfigSection title="Countdown" :schema="schema" v-model="options" />
-      <slot />
-    </ConfigDialog>
   </div>
 </template>
 <script setup>
 import dayjs from "dayjs";
 defineProps({
   schema: Object,
-  isConfigOpen: Boolean,
-  onConfigClose: Function,
-  onDelete: Function,
 });
 
 const options = defineModel();

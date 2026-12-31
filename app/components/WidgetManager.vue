@@ -2,7 +2,7 @@
   <div ref="grid" class="grid h-full w-full">
     <WidgetBase
       v-for="widget in widgets"
-      v-slot="widgetSlotProps"
+      v-slot="{ isConfigOpen, onConfigClose }"
       :key="widget.id"
       :style="`grid-column: ${widget.position.x} / span ${widget.position.width}; grid-row: ${widget.position.y} / span ${widget.position.height};`"
       :widget-id="widget.id"
@@ -14,16 +14,24 @@
         :is="WIDGET_MAP[widget.type].component"
         v-model="widget.options"
         :schema="WIDGET_MAP[widget.type].options"
-        :isConfigOpen="widgetSlotProps.isConfigOpen"
-        :onConfigClose="widgetSlotProps.onConfigClose"
-        :onDelete="() => deleteWidget(widget)"
+      />
+      <ConfigDialog
+        v-if="isConfigOpen"
+        is-widget
+        @close="onConfigClose"
+        @delete="deleteWidget(widget)"
       >
+        <ConfigSection
+          :title="WIDGET_MAP[widget.type].name"
+          :schema="WIDGET_MAP[widget.type].options"
+          v-model="widget.options"
+        />
         <ThemeConfigSection
           title="Widget Appearance"
           is-widget
           v-model="widget.theme"
         />
-      </component>
+      </ConfigDialog>
     </WidgetBase>
     <WidgetShadow
       ref="shadow"

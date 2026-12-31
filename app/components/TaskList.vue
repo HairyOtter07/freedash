@@ -40,24 +40,12 @@
         add task
       </button>
     </div>
-    <ConfigDialog
-      is-widget
-      v-if="isConfigOpen"
-      @close="onConfigClose"
-      @delete="onDelete"
-    >
-      <ConfigSection title="Task List" :schema="schema" v-model="options" />
-      <slot />
-    </ConfigDialog>
   </div>
 </template>
 <script setup>
 import { Icon } from "@iconify/vue";
 const props = defineProps({
   schema: Object,
-  isConfigOpen: Boolean,
-  onConfigClose: Function,
-  onDelete: Function,
 });
 
 const list = ref(null);
