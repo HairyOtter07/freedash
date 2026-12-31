@@ -13,10 +13,12 @@
       @drag-end="onDragEnd(widget)"
     >
       <component
+        v-if="WIDGET_MAP[widget.type]"
         :is="WIDGET_MAP[widget.type].component"
         v-model="widget.options"
         :schema="WIDGET_MAP[widget.type].options"
       />
+      <DashboardMissingWidget v-else :type="widget.type" />
       <ConfigDialog
         v-if="configWidgetId === widget.id"
         is-widget
@@ -24,6 +26,7 @@
         @delete="deleteWidget(widget)"
       >
         <ConfigSection
+          v-if="WIDGET_MAP[widget.type]"
           :title="WIDGET_MAP[widget.type].name"
           :schema="WIDGET_MAP[widget.type].options"
           v-model="widget.options"
@@ -264,23 +267,24 @@ const calcRowHeight = (event) => {
 
 const debouncedCalcHeight = debounce(calcRowHeight, 50);
 
-const normalizeWidget = (widget) => ({
-  ...widget,
-  options: resolveValues(WIDGET_MAP[widget.type].options, widget.options),
-  theme: Object.fromEntries(
-    Object.entries(widget.theme ?? {}).filter(([key]) =>
-      WIDGET_THEME_KEYS.includes(key),
+const normalizeWidget = (widget) => {
+  // keep widgets of an unknown type as they are, so no data is lost
+  if (!WIDGET_MAP[widget.type]) return widget;
+
+  return {
+    ...widget,
+    options: resolveValues(WIDGET_MAP[widget.type].options, widget.options),
+    theme: Object.fromEntries(
+      Object.entries(widget.theme ?? {}).filter(([key]) =>
+        WIDGET_THEME_KEYS.includes(key),
+      ),
     ),
-  ),
-});
+  };
+};
 
 const loadWidgets = () => {
   const data = JSON.parse(localStorage.getItem(STORAGE_KEY));
-
-  // widgets whose type no longer exists are dropped
-  return (data?.widgets ?? [])
-    .filter((widget) => WIDGET_MAP[widget.type])
-    .map(normalizeWidget);
+  return (data?.widgets ?? []).map(normalizeWidget);
 };
 
 onMounted(() => {
