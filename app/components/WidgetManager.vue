@@ -146,7 +146,6 @@ const cellSize = ref(0);
 const isDragging = ref(false);
 const draggingWidget = ref({});
 const draggingCoords = ref({});
-const cellOccupation = ref(new Map());
 const isThemeConfigOpen = ref(false);
 const isWidgetSelectorOpen = ref(false);
 const isNewWidgetSelected = ref(false);
@@ -221,53 +220,15 @@ const onNewWidgetDragEnd = () => {
     return;
   }
 
-  let isOccupied = false;
-
-  for (let x = 0; x < draggingWidget.value.position.width; x++) {
-    for (let y = 0; y < draggingWidget.value.position.height; y++) {
-      if (
-        getMapCell(
-          cellOccupation.value,
-          draggingCoords.value.x + x,
-          draggingCoords.value.y + y,
-        )
-      ) {
-        isOccupied = true;
-        break;
-      }
-    }
-  }
-
-  if (!isOccupied) {
-    draggingWidget.value.position.x = draggingCoords.value.x;
-    draggingWidget.value.position.y = draggingCoords.value.y;
-    for (let x = 0; x < draggingWidget.value.position.width; x++) {
-      for (let y = 0; y < draggingWidget.value.position.height; y++) {
-        setMapCell(
-          cellOccupation.value,
-          draggingWidget.value.position.x + x,
-          draggingWidget.value.position.y + y,
-          true,
-        );
-      }
-    }
-    widgets.value.push(draggingWidget.value);
+  const target = { ...draggingWidget.value.position, ...draggingCoords.value };
+  if (isAreaFree(target)) {
+    widgets.value.push({ ...draggingWidget.value, position: target });
   }
 
   onNewWidgetConfigClose();
 };
 
 const deleteWidget = (widget) => {
-  for (let x = 0; x < widget.position.width; x++) {
-    for (let y = 0; y < widget.position.height; y++) {
-      setMapCell(
-        cellOccupation.value,
-        widget.position.x + x,
-        widget.position.y + y,
-        false,
-      );
-    }
-  }
   const index = widgets.value.indexOf(widget);
   widgets.value.splice(index, 1);
 };
@@ -311,16 +272,17 @@ const checkEdgeScroll = (event) => {
   }
 };
 
-const getMapCell = (map, x, y) => {
-  return map.get(x)?.get(y);
-};
+const overlaps = (a, b) =>
+  a.x < b.x + b.width &&
+  b.x < a.x + a.width &&
+  a.y < b.y + b.height &&
+  b.y < a.y + a.height;
 
-const setMapCell = (map, x, y, value) => {
-  if (!map.has(x)) {
-    map.set(x, new Map());
-  }
-  map.get(x).set(y, value);
-};
+// ignoreId lets a widget being moved overlap its own current position
+const isAreaFree = (area, ignoreId) =>
+  !widgets.value.some(
+    (widget) => widget.id !== ignoreId && overlaps(widget.position, area),
+  );
 
 const onDragStart = (id) => {
   draggingWidget.value = widgets.value.find((el) => el.id == id);
@@ -330,17 +292,6 @@ const onDragStart = (id) => {
   };
   shadow.value.$el.style.gridColumn = `${draggingWidget.value.position.x} / span ${draggingWidget.value.position.width}`;
   shadow.value.$el.style.gridRow = `${draggingWidget.value.position.y} / span ${draggingWidget.value.position.height}`;
-
-  for (let x = 0; x < draggingWidget.value.position.width; x++) {
-    for (let y = 0; y < draggingWidget.value.position.height; y++) {
-      setMapCell(
-        cellOccupation.value,
-        draggingWidget.value.position.x + x,
-        draggingWidget.value.position.y + y,
-        false,
-      );
-    }
-  }
 
   isDragging.value = true;
   document.addEventListener("mousemove", onDragMove);
@@ -366,38 +317,9 @@ const onDragEnd = () => {
   clearInterval(scrollInterval);
   isDragging.value = false;
 
-  let isOccupied = false;
-
-  for (let x = 0; x < draggingWidget.value.position.width; x++) {
-    for (let y = 0; y < draggingWidget.value.position.height; y++) {
-      if (
-        getMapCell(
-          cellOccupation.value,
-          draggingCoords.value.x + x,
-          draggingCoords.value.y + y,
-        )
-      ) {
-        isOccupied = true;
-        break;
-      }
-    }
-  }
-
-  if (!isOccupied) {
-    draggingWidget.value.position.x = draggingCoords.value.x;
-    draggingWidget.value.position.y = draggingCoords.value.y;
-  }
-
-  for (let x = 0; x < draggingWidget.value.position.width; x++) {
-    for (let y = 0; y < draggingWidget.value.position.height; y++) {
-      setMapCell(
-        cellOccupation.value,
-        draggingWidget.value.position.x + x,
-        draggingWidget.value.position.y + y,
-        true,
-      );
-    }
-  }
+  const { id, position } = draggingWidget.value;
+  const target = { ...position, ...draggingCoords.value };
+  if (isAreaFree(target, id)) draggingWidget.value.position = target;
 };
 
 const debounce = (func, delay) => {
@@ -444,19 +366,6 @@ onMounted(() => {
   grid.value.style.padding = `${PADDING}px`;
   calcRowHeight();
   window.addEventListener("resize", debouncedCalcHeight);
-
-  for (const widget of widgets.value) {
-    for (let x = 0; x < widget.position.width; x++) {
-      for (let y = 0; y < widget.position.height; y++) {
-        setMapCell(
-          cellOccupation.value,
-          widget.position.x + x,
-          widget.position.y + y,
-          true,
-        );
-      }
-    }
-  }
 
   watchEffect(() => {
     if (!process.client) return;
