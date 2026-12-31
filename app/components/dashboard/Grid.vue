@@ -72,13 +72,11 @@ const NUM_COLS = 8;
 const GAP = 32;
 const PADDING = 32;
 
-const STORAGE_KEY = "freedash";
-const STORAGE_VERSION = 1;
-
 const grid = ref(null);
 const configWidgetId = ref(null);
 
-const widgets = ref([]);
+const widgets = useWidgets();
+
 const cellSize = ref(0);
 const isThemeConfigOpen = ref(false);
 const isAddDialogOpen = ref(false);
@@ -228,42 +226,13 @@ const calcRowHeight = (event) => {
 
 const debouncedCalcHeight = debounce(calcRowHeight, 50);
 
-const normalizeWidget = (widget) => {
-  // keep widgets of an unknown type as they are, so no data is lost
-  if (!WIDGET_MAP[widget.type]) return widget;
-
-  return {
-    ...widget,
-    options: resolveValues(WIDGET_MAP[widget.type].options, widget.options),
-    theme: Object.fromEntries(
-      Object.entries(widget.theme ?? {}).filter(([key]) =>
-        WIDGET_THEME_KEYS.includes(key),
-      ),
-    ),
-  };
-};
-
-const loadWidgets = () => {
-  const data = JSON.parse(localStorage.getItem(STORAGE_KEY));
-  return (data?.widgets ?? []).map(normalizeWidget);
-};
-
 onMounted(() => {
-  widgets.value = loadWidgets();
-
   grid.value.style.gridTemplateColumns = `repeat(${NUM_COLS}, minmax(0, 1fr))`;
   grid.value.style.gap = `${GAP}px`;
   grid.value.style.padding = `${PADDING}px`;
+
   calcRowHeight();
   window.addEventListener("resize", debouncedCalcHeight);
-
-  watchEffect(() => {
-    if (!process.client) return;
-    localStorage.setItem(
-      STORAGE_KEY,
-      JSON.stringify({ version: STORAGE_VERSION, widgets: widgets.value }),
-    );
-  });
 });
 
 onUnmounted(() => {
