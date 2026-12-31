@@ -1,6 +1,6 @@
 <template>
   <div ref="grid" class="grid h-full w-full">
-    <WidgetBase
+    <DashboardWidgetFrame
       v-for="widget in widgets"
       :id="`widget-${widget.id}`"
       :key="widget.id"
@@ -34,8 +34,12 @@
           v-model="widget.theme"
         />
       </ConfigDialog>
-    </WidgetBase>
-    <WidgetShadow v-if="dropArea" class="z-40" :style="gridArea(dropArea)" />
+    </DashboardWidgetFrame>
+    <div
+      v-if="dropArea"
+      class="z-40 h-full w-full rounded-xl bg-black/10"
+      :style="gridArea(dropArea)"
+    />
     <div class="fixed right-3 bottom-3 z-40 flex flex-row gap-3">
       <Icon
         icon="material-symbols:settings-rounded"
@@ -51,11 +55,11 @@
     <ConfigDialog v-if="isThemeConfigOpen" @close="onThemeConfigClose">
       <ConfigSection title="Theme" :schema="THEME_SCHEMA" v-model="theme" />
     </ConfigDialog>
-    <WidgetSelector
-      v-if="isWidgetSelectorOpen"
+    <DashboardAddWidgetDialog
+      v-if="isAddDialogOpen"
       :widget-map="WIDGET_MAP"
-      @select="onWidgetSelectorSelect"
-      @close="onWidgetSelectorClose"
+      @select="onAddDialogSelect"
+      @close="onAddDialogClose"
     />
   </div>
 </template>
@@ -70,7 +74,7 @@ const WIDGET_MAP = {
   Countdown: {
     name: "Countdown",
     description: "Displays a countdown to an event.",
-    component: resolveComponent("Countdown"),
+    component: resolveComponent("WidgetCountdown"),
     options: {
       targetDate: { name: "Target Date", type: "Date" },
       event: { name: "Event", type: "Text" },
@@ -80,7 +84,7 @@ const WIDGET_MAP = {
   TaskList: {
     name: "Task List",
     description: "Displays an editable list of tasks.",
-    component: resolveComponent("TaskList"),
+    component: resolveComponent("WidgetTaskList"),
     options: {
       tasks: {
         name: "Tasks",
@@ -108,7 +112,7 @@ const configWidgetId = ref(null);
 const widgets = ref([]);
 const cellSize = ref(0);
 const isThemeConfigOpen = ref(false);
-const isWidgetSelectorOpen = ref(false);
+const isAddDialogOpen = ref(false);
 const dropArea = ref(null); // where the dragged widget would land
 
 const onThemeConfigClick = () => {
@@ -119,10 +123,10 @@ const onThemeConfigClose = () => {
 };
 
 const onAddClick = () => {
-  isWidgetSelectorOpen.value = true;
+  isAddDialogOpen.value = true;
 };
 
-const onWidgetSelectorSelect = async (type) => {
+const onAddDialogSelect = async (type) => {
   const { options, sizes } = WIDGET_MAP[type];
   const id = widgets.value.length > 0 ? widgets.value.at(-1).id + 1 : 1;
 
@@ -141,8 +145,8 @@ const onWidgetSelectorSelect = async (type) => {
     .scrollIntoView({ behavior: "smooth", block: "nearest" });
 };
 
-const onWidgetSelectorClose = () => {
-  isWidgetSelectorOpen.value = false;
+const onAddDialogClose = () => {
+  isAddDialogOpen.value = false;
 };
 
 const deleteWidget = (widget) => {
